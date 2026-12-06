@@ -1,0 +1,68 @@
+{
+  "id": "demo-regle-72",
+  "account": "business",
+  "hook": "La règle qui te dit quand ton argent va doubler",
+  "music": "random",
+  "speed": 1.0,
+  "segments": [
+    {
+      "text": "Il existe une règle de calcul que les banquiers connaissent par cœur, et que presque personne ne t'apprend.",
+      "accent": "Règle de 72"
+    },
+    {
+      "text": "Elle s'appelle la règle de 72. Elle te dit en combien d'années ton argent double, sans calculatrice."
+    },
+    {
+      "text": "Tu prends 72, et tu le divises par ton taux de rendement annuel. C'est tout.",
+      "accent": "72 ÷ taux"
+    },
+    {
+      "text": "Un livret à 3 % ? 72 divisé par 3, ça fait 24. Ton argent met 24 ans à doubler.",
+      "accent": "24 ans"
+    },
+    {
+      "text": "Un placement qui rapporte 7 % par an ? 72 divisé par 7, à peu près 10 ans.",
+      "accent": "≈ 10 ans"
+    },
+    {
+      "text": "Et c'est là que ça devient intéressant. Regarde ce que deviennent mille euros placés à 7 %, sans rien ajouter.",
+      "chart": {
+        "type": "bar",
+        "title": "1 000 € placés à 7 % par an",
+        "labels": [
+          "0 an",
+          "10 ans",
+          "20 ans",
+          "30 ans",
+          "40 ans"
+        ],
+        "values": [
+          1000,
+          1967,
+          3870,
+          7612,
+          14974
+        ],
+        "unit": "€",
+        "source": "calcul intérêts composés"
+      }
+    },
+    {
+      "text": "Après dix ans, ils ont doublé. Après vingt ans, ils ont presque quadruplé. Après quarante ans, ils dépassent quatorze mille euros."
+    },
+    {
+      "text": "C'est ce qu'on appelle les intérêts composés : tes gains produisent à leur tour des gains.",
+      "accent": "Intérêts composés"
+    },
+    {
+      "text": "Mais la règle marche aussi dans l'autre sens. Une dette à 18 % double en seulement quatre ans.",
+      "accent": "Dette : 4 ans"
+    },
+    {
+      "text": "Alors avant de choisir un placement ou un crédit, fais juste ce petit calcul. Il peut te faire gagner, ou t'éviter de perdre, des milliers d'euros."
+    },
+    {
+      "text": "Abonne-toi pour d'autres astuces d'argent qu'on ne t'apprend pas à l'école."
+    }
+  ]
+}

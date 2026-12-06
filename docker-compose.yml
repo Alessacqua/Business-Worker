@@ -1,0 +1,22 @@
+services:
+  usine-worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      - API_KEY=${API_KEY}                         # à définir dans Coolify (Environment Variables)
+      - RCLONE_REMOTE=${RCLONE_REMOTE:-gdrive:usine-videos}
+      - RCLONE_CONFIG=/config/rclone/rclone.conf
+      - KEEP_DAYS=${KEEP_DAYS:-3}
+      - X264_PRESET=${X264_PRESET:-veryfast}
+    volumes:
+      - usine-data:/data                           # jobs, vidéos finies, musiques
+      - /root/.config/rclone:/config/rclone        # le même rclone que tes sauvegardes
+    # Pas de port public : seul n8n (réseau interne) peut appeler le worker.
+    deploy:
+      resources:
+        limits:
+          memory: 3g                               # le worker ne peut pas affamer le serveur
+          cpus: "4"
+
+volumes:
+  usine-data:
