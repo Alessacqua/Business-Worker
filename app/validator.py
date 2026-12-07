@@ -336,3 +336,46 @@ def _check_catalogue(
     for idx, p in enumerate(scenario.get("personnages") or []):
         check("personnages", p.get("modele"), f"personnages[{idx}].modele")
         check("voix", p.get("voix"), f"personnages[{idx}].voix")
+        check("cheveux", p.get("cheveux"), f"personnages[{idx}].cheveux")
+        check("tenues", p.get("tenue"), f"personnages[{idx}].tenue")
+
+    for idx, obj in enumerate(scenario.get("nouveaux_objets") or []):
+        check("objets", obj.get("remplacant"), f"nouveaux_objets[{idx}].remplacant")
+
+    for s_idx, scene in enumerate(scenario.get("scenes") or []):
+        check("lieux", scene.get("lieu"), f"scenes[{s_idx}].lieu")
+        foule = scene.get("foule") or {}
+        if foule.get("modele") and foule.get("modele") != "mixte":
+            check("personnages", foule.get("modele"), f"scenes[{s_idx}].foule.modele")
+        for o_idx, obj in enumerate(scene.get("objets") or []):
+            check("objets", obj.get("id"), f"scenes[{s_idx}].objets[{o_idx}].id", extra=new_obj_ids)
+        for t_idx, beat in enumerate(scene.get("temps") or []):
+            loc = f"scenes[{s_idx}].temps[{t_idx}]"
+            check("sons", beat.get("son"), f"{loc}.son")
+            check("stickers", beat.get("sticker"), f"{loc}.sticker")
+            for e_idx, eff in enumerate(beat.get("effets") or []):
+                check("effets", eff.get("id"), f"{loc}.effets[{e_idx}].id")
+            for a_idx, act in enumerate(beat.get("actions") or []):
+                check("animations", act.get("anim"), f"{loc}.actions[{a_idx}].anim")
+                check("expressions", act.get("expression"), f"{loc}.actions[{a_idx}].expression")
+                check("objets", act.get("objet"), f"{loc}.actions[{a_idx}].objet", extra=new_obj_ids)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Valide un fichier scénario V1.")
+    parser.add_argument("scenario_file", type=Path, help="Chemin vers le JSON du scénario.")
+    parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA_PATH, help="Chemin du schéma JSON.")
+    parser.add_argument("--catalogue", type=Path, default=None, help="Chemin optionnel vers catalogue.json.")
+    parser.add_argument("--strict", action="store_true", help="Échoue aussi sur les avertissements.")
+    args = parser.parse_args()
+
+    scenario = json.loads(args.scenario_file.read_text(encoding="utf-8"))
+    catalogue = json.loads(args.catalogue.read_text(encoding="utf-8")) if args.catalogue else None
+    result = validate_scenario(scenario, schema_path=args.schema, catalogue=catalogue, strict=args.strict)
+
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    sys.exit(0 if result["valid"] else 1)
+
+
+if __name__ == "__main__":
+    main()
