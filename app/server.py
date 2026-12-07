@@ -211,3 +211,13 @@ def validate_v2_scenario(scenario: dict, strict: bool = False):
     if not result["valid"]:
         raise HTTPException(422, detail=result)
     return result
+CATALOGUE_PATH = Path(__file__).resolve().parent.parent / "Json" / "catalogue.json"
+
+
+@app.post("/v2/validate", dependencies=[Depends(check_key)])
+def validate_v2_scenario(scenario: dict, strict: bool = False):
+    catalogue = json.loads(CATALOGUE_PATH.read_text(encoding="utf-8")) if CATALOGUE_PATH.exists() else None
+    result = validate_scenario(scenario, catalogue=catalogue, strict=strict)
+    if not result["valid"]:
+        raise HTTPException(422, detail=result)
+    return result
