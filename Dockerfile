@@ -28,6 +28,7 @@ COPY fonts /app/fonts
 RUN mkdir -p /usr/share/fonts/truetype/usine && cp /app/fonts/*.ttf /usr/share/fonts/truetype/usine/ && fc-cache -f
 COPY app /app/app
 COPY examples /app/examples
+COPY Json /app/Json
 
 WORKDIR /app/app
 EXPOSE 8000

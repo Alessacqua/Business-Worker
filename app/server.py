@@ -28,6 +28,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from render import render
+from validator import validate_scenario
 
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
 JOBS, OUTPUT, WORK = DATA / "jobs", DATA / "output", DATA / "work"
@@ -203,3 +204,10 @@ def get_video(job_id: str):
     if not f.exists():
         raise HTTPException(404, "Vidéo non disponible (pas encore prête, ou déjà supprimée)")
     return FileResponse(f, media_type="video/mp4", filename=f"{job_id}.mp4")
+
+@app.post("/v2/validate", dependencies=[Depends(check_key)])
+def validate_v2_scenario(scenario: dict, strict: bool = False):
+    result = validate_scenario(scenario, strict=strict)
+    if not result["valid"]:
+        raise HTTPException(422, detail=result)
+    return result
