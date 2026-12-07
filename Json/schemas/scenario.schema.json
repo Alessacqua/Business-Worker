@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "usine-videos/scenario/v1",
+  "title": "Scenario video - v1",
+  "description": "Ce que le LLM remplit chaque nuit. Aucun code, aucune duree en secondes : le timing vient de la voix. Les valeurs 'catalogue' sont des identifiants verifies contre catalogue.json avant le rendu. DUREE CIBLE : decidee par Alessio (65-75 s pour l'instant). Narrateur vivant ~4 mots/s : environ 4 mots par seconde visee (ex. 260-300 mots pour 65-75 s). Apres la voix, le worker mesure la vraie duree : moins de 61 s = scenario refuse et regenere. Chiffres ecrits en lettres dans 'texte' (meilleure voix et sous-titres).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "style",
+    "titre",
+    "hook",
+    "personnages",
+    "scenes"
+  ],
+  "properties": {
+    "version": {
+      "const": "1"
+    },
+    "style": {
+      "description": "Choisit le moteur de rendu. Seul 3d_lowpoly existe pour l'instant.",
+      "enum": [
+        "3d_lowpoly",
+        "2d_stickman",
+        "2d_cartoon",
+        "motion"
+      ]
+    },
+    "titre": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "hook": {
+      "description": "Phrase d'accroche dite et affichee pendant les 2 premieres secondes.",
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 120
+    },
+    "theme": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "source_tendance": {
+      "description": "Sujet d'actualite ou tendance qui a inspire l'histoire (pour la verification des faits).",
+      "type": "string",
+      "maxLength": 200
+    },
+    "musique": {
+      "description": "Identifiant catalogue d'une piste libre, ou 'aucune'.",
+      "type": "string"
+    },
+    "personnages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "modele",
+          "nom"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^p([1-9]|1[0-2])$"
+          },
+          "modele": {
+            "description": "catalogue: personnages",
+            "type": "string"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "voix": {
+            "description": "catalogue: voix. Absent = le moteur choisit une voix differente du narrateur. Quand le personnage parle, sa bouche s'anime automatiquement.",
+            "type": "string"
+          },
+          "cheveux": {
+            "description": "catalogue: cheveux",
+            "type": "string"
+          },
+          "tenue": {
+            "description": "catalogue: tenues",
+            "type": "string"
+          },
+          "heros": {
+            "description": "true = le heros recurrent du compte (meme look dans chaque video, defini dans la config du compte).",
+            "type": "boolean"
+          }
+        }
+      },
+      "description": "Personnages nommes (1 central ou plusieurs). Limite de securite 12 ; le rendu ralentit avec le nombre, a remesurer a l'Etape 2."
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lieu",
+          "temps"
+        ],
+        "properties": {
+          "lieu": {
+            "description": "catalogue: lieux",
+            "type": "string"
+          },
+          "placement": {
+            "description": "Ou chaque personnage apparait : { \"p1\": \"spawn_a\" }. Les spawns viennent du lieu.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "temps": {
+            "description": "Temps forts dans l'ordre. Chacun dure le temps de sa phrase.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/$defs/temps"
+            }
+          },
+          "foule": {
+            "description": "Figurants sans nom, dessines en serie par le moteur (peu couteux). Ils reagissent ensemble.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nombre"
+            ],
+            "properties": {
+              "nombre": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "modele": {
+                "description": "catalogue: personnages, ou 'mixte'",
+                "type": "string"
+              },
+              "zone": {
+                "description": "Spawn ou zone du lieu ou la foule se tient.",
+                "type": "string"
+              },
+              "activite": {
+                "description": "Ce que font les figurants, selon le lieu (faire_la_queue, manger, marcher, travailler, attendre).",
+                "type": "string"
+              }
+            }
+          },
+          "objets": {
+            "description": "Accessoires poses dans le decor au debut de la scene.",
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "description": "catalogue: objets",
+                  "type": "string"
+                },
+                "ou": {
+                  "description": "Spawn du lieu ou id de personnage (il le tient).",
+                  "type": "string"
+                },
+                "nombre": {
+                  "description": "Plusieurs exemplaires eparpilles autour (ex. pizzas partout).",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 30
+                }
+              }
+            }
+          },
+          "ambiance": {
+            "description": "Une lumiere par lieu, changee seulement sur un tournant de l'histoire.",
+            "enum": [
+              "jour",
+              "heure_doree",
+              "heure_bleue",
+              "nuit",
+              "interieur_chaud",
+              "salle_froide",
+              "danger"
+            ]
+          }
+        }
+      }
+    },
+    "bandeau": {
+      "description": "Texte fixe en haut de l'ecran pendant toute la video (ex. 'A chaque fois que je dis pizza...'). Absent = pas de bandeau.",
+      "type": "string",
+      "maxLength": 60
+    },
+    "narrateur": {
+      "description": "Qui raconte. 'perso' = histoire a la premiere personne racontee par ce personnage (sa voix).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "voix": {
+          "description": "catalogue: voix",
+          "type": "string"
+        },
+        "perso": {
+          "type": "string",
+          "pattern": "^p([1-9]|1[0-2])$"
+        }
+      }
+    },
+    "sous_titres": {
+      "description": "Style des sous-titres (gere par le moteur). Le mot 'accent' passe en jaune.",
+      "enum": [
+        "petit_bas",
+        "mot_unique_centre"
+      ],
+      "default": "petit_bas"
+    },
+    "nouveaux_objets": {
+      "description": "Objets absents du catalogue dont l'histoire a besoin (rare). Le rendu de la nuit utilise 'remplacant' ; la demande est notee pour etre fabriquee plus tard puis ajoutee au catalogue pour toujours.",
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "remplacant"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,30}$"
+          },
+          "description": {
+            "description": "Description courte de l'objet low-poly a fabriquer.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "remplacant": {
+            "description": "catalogue: objets. Objet existant utilise en attendant.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ton": {
+      "description": "Genre de l'histoire ; le moteur adapte lumiere, rythme et cadrages (voir regles-realisation.md).",
+      "enum": [
+        "regle_absurde",
+        "horreur",
+        "comedie",
+        "emotion",
+        "heros_sombre",
+        "conte"
+      ]
+    }
+  },
+  "$defs": {
+    "temps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parle": {
+          "description": "'narrateur' (defaut) ou l'id d'un personnage (p1..p12).",
+          "type": "string",
+          "pattern": "^(narrateur|p([1-9]|1[0-2]))$"
+        },
+        "texte": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 220
+        },
+        "accent": {
+          "description": "Mot ou chiffre affiche en gros a l'ecran.",
+          "type": "string",
+          "maxLength": 30
+        },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plan"
+          ],
+          "properties": {
+            "plan": {
+              "enum": [
+                "large",
+                "moyen",
+                "gros_plan",
+                "orbite",
+                "suivi",
+                "plongee",
+                "epaule",
+                "contre_plongee",
+                "insert",
+                "drone",
+                "travelling_avant",
+                "recul"
+              ]
+            },
+            "cible": {
+              "type": "string",
+              "pattern": "^p([1-9]|1[0-2])$"
+            },
+            "objet": {
+              "description": "Pour un 'insert' : objet ou spawn a montrer (horloge, panneau, telephone).",
+              "type": "string"
+            }
+          },
+          "description": "Optionnel : sans camera, le moteur choisit seul (camera 'joueur' large, au-dessus des tetes). A preciser seulement pour un effet."
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "perso",
+              "anim"
+            ],
+            "properties": {
+              "perso": {
+                "type": "string",
+                "pattern": "^(p([1-9]|1[0-2])|foule)$",
+                "description": "Id d'un personnage, ou 'foule' pour tous les figurants."
+              },
+              "anim": {
+                "description": "catalogue: animations (marcher_vers, courir, tomber, sursauter...)",
+                "type": "string"
+              },
+              "vers": {
+                "description": "Spawn de destination pour les deplacements.",
+                "type": "string"
+              },
+              "expression": {
+                "description": "catalogue: expressions",
+                "type": "string"
+              },
+              "avec": {
+                "description": "Autre personnage concerne (calin, donner, pousser...).",
+                "type": "string",
+                "pattern": "^p([1-9]|1[0-2])$"
+              },
+              "objet": {
+                "description": "catalogue: objets. Objet tenu, donne, mange ou lance.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "effets": {
+          "description": "VFX du catalogue ; chaque VFX porte deja son son (SFX).",
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "description": "catalogue: effets",
+                "type": "string"
+              },
+              "sur": {
+                "description": "Id de personnage ou spawn ; absent = centre de la scene.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "son": {
+          "description": "catalogue: sons. Son court dit par le personnage de 'parle' (cri, onomatopee, son facon meme), joue a la place ou en plus du texte. Duree = duree du fichier.",
+          "type": "string"
+        },
+        "bulle": {
+          "description": "Bulle de BD au-dessus du personnage qui parle (ex. 'BURGER !').",
+          "type": "string",
+          "maxLength": 25
+        },
+        "chrono": {
+          "description": "Compte a rebours affiche a l'ecran, en secondes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "sticker": {
+          "description": "catalogue: stickers. Petit dessin facon BD sur le moment (zzz, ???, eclair, '1 HEURE PLUS TARD').",
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "texte"
+          ]
+        },
+        {
+          "required": [
+            "son"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "version": "1",
+  "style": "3d_lowpoly",
+  "titre": "Le boulanger qui a refusé 1 million",
+  "hook": "Dans cette ville, un boulanger a dit non à un million d'euros.",
+  "theme": "story",
+  "source_tendance": "Exemple fictif",
+  "musique": "calme_01",
+  "personnages": [
+    {
+      "id": "p1",
+      "modele": "homme_tablier",
+      "nom": "Marco",
+      "cheveux": "brun_court",
+      "tenue": "tablier_blanc",
+      "heros": true
+    },
+    {
+      "id": "p2",
+      "modele": "homme_costume",
+      "nom": "Le patron",
+      "voix": "grave_01"
+    }
+  ],
+  "scenes": [
+    {
+      "lieu": "rue_ville",
+      "placement": {
+        "p1": "porte_boutique",
+        "p2": "bout_de_rue"
+      },
+      "temps": [
+        {
+          "texte": "Dans cette ville, Marco ouvre sa boulangerie tous les jours à cinq heures.",
+          "accent": "5 h",
+          "camera": {
+            "plan": "large"
+          }
+        },
+        {
+          "texte": "Un matin, un homme en costume arrive avec une valise.",
+          "camera": {
+            "plan": "epaule",
+            "cible": "p2"
+          },
+          "actions": [
+            {
+              "perso": "p2",
+              "anim": "marcher_vers",
+              "vers": "porte_boutique"
+            }
+          ],
+          "sticker": "point_interrogation"
+        },
+        {
+          "parle": "p2",
+          "texte": "Je vous rachète tout. Un million, tout de suite.",
+          "accent": "1 000 000 €",
+          "camera": {
+            "plan": "gros_plan",
+            "cible": "p2"
+          },
+          "effets": [
+            {
+              "id": "pluie_billets",
+              "sur": "p2"
+            }
+          ],
+          "actions": [
+            {
+              "perso": "foule",
+              "anim": "sursauter",
+              "expression": "surpris"
+            }
+          ],
+          "bulle": "1 MILLION !",
+          "chrono": 10
+        },
+        {
+          "parle": "p1",
+          "son": "rire_moqueur",
+          "camera": {
+            "plan": "gros_plan",
+            "cible": "p1"
+          },
+          "actions": [
+            {
+              "perso": "p1",
+              "anim": "rire",
+              "expression": "moqueur"
+            }
+          ]
+        },
+        {
+          "texte": "Marco a refusé. Et la suite va vous surprendre.",
+          "camera": {
+            "plan": "gros_plan",
+            "cible": "p1"
+          },
+          "actions": [
+            {
+              "perso": "p1",
+              "anim": "croiser_bras",
+              "expression": "determine"
+            }
+          ]
+        },
+        {
+          "parle": "p1",
+          "texte": "Tiens. Celui-là, il n'est pas à vendre.",
+          "camera": {
+            "plan": "moyen",
+            "cible": "p1"
+          },
+          "actions": [
+            {
+              "perso": "p1",
+              "anim": "donner",
+              "avec": "p2",
+              "objet": "baguette"
+            }
+          ]
+        }
+      ],
+      "foule": {
+        "nombre": 15,
+        "modele": "mixte",
+        "zone": "trottoir",
+        "activite": "faire_la_queue"
+      },
+      "objets": [
+        {
+          "id": "baguette",
+          "ou": "p1"
+        },
+        {
+          "id": "croissant",
+          "ou": "vitrine",
+          "nombre": 8
+        }
+      ],
+      "ambiance": "jour"
+    }
+  ],
+  "bandeau": "Il a dit non à 1 million",
+  "sous_titres": "petit_bas",
+  "narrateur": {
+    "voix": "narrateur_fr_01"
+  },
+  "nouveaux_objets": [
+    {
+      "id": "valise_billets",
+      "description": "Valise noire ouverte remplie de liasses de billets verts",
+      "remplacant": "valise"
+    }
+  ],
+  "ton": "regle_absurde"
+}
