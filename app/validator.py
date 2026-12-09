@@ -31,9 +31,8 @@ DIGIT_RE = re.compile(r"\d")
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "words_per_second": 4.0,
-    "min_seconds": 61.0,
-    "target_min_words": 260,
-    "target_max_words": 300,
+    "min_seconds": 65.0,
+    "max_seconds": 120.0,
     "max_closeup_ratio": 0.15,
     "max_closeup_ratio_drama": 0.33,
     "drama_tones": ("horreur", "emotion", "heros_sombre"),
@@ -260,13 +259,16 @@ def validate_scenario(
 
     # 4. Vérifications globales de réalisation
     estimated_seconds = round(total_words / cfg["words_per_second"], 1) if total_words else 0.0
+    # Longueur BLOQUANTE : 65 à 120 s (soit 260 à 480 mots à 4 mots/s)
+    min_words = int(cfg["min_seconds"] * cfg["words_per_second"])
+    max_words = int(cfg["max_seconds"] * cfg["words_per_second"])
     if estimated_seconds < cfg["min_seconds"]:
-        warnings.append(
-            f"[Durée] {total_words} mots (~{estimated_seconds} s) : sous le seuil minimal de {cfg['min_seconds']} s."
+        errors.append(
+            f"[Durée] {total_words} mots (~{estimated_seconds} s) : trop court, minimum {cfg['min_seconds']:.0f} s ({min_words} mots)."
         )
-    elif not (cfg["target_min_words"] <= total_words <= cfg["target_max_words"]):
-        warnings.append(
-            f"[Durée] {total_words} mots (~{estimated_seconds} s) : hors cible recommandée ({cfg['target_min_words']}-{cfg['target_max_words']} mots)."
+    elif estimated_seconds > cfg["max_seconds"]:
+        errors.append(
+            f"[Durée] {total_words} mots (~{estimated_seconds} s) : trop long, maximum {cfg['max_seconds']:.0f} s ({max_words} mots)."
         )
 
     closeup_ratio = round(closeup_count / total_beats, 3) if total_beats else 0.0
