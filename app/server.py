@@ -221,3 +221,6 @@ def validate_v2_scenario(scenario: dict, strict: bool = False):
     if not result["valid"]:
         raise HTTPException(422, detail=result)
     return result
+  
+from pov import router as pov_router
+app.include_router(pov_router)
