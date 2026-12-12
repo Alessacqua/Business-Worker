@@ -2,12 +2,14 @@ services:
   usine-worker:
     build: .
     restart: unless-stopped
-    environment:
+        environment:
       - API_KEY=${API_KEY}
       - RCLONE_REMOTE=${RCLONE_REMOTE:-gdrive:usine-videos}
       - RCLONE_CONFIG=/config/rclone/rclone.conf
       - KEEP_DAYS=${KEEP_DAYS:-3}
       - X264_PRESET=${X264_PRESET:-veryfast}
+      - MODAL_TOKEN_ID=${MODAL_TOKEN_ID}
+      - MODAL_TOKEN_SECRET=${MODAL_TOKEN_SECRET}
     volumes:
       - usine-data:/data
       - /root/.config/rclone:/config/rclone
