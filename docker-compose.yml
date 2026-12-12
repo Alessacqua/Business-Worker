@@ -2,7 +2,7 @@ services:
   usine-worker:
     build: .
     restart: unless-stopped
-        environment:
+    environment:
       - API_KEY=${API_KEY}
       - RCLONE_REMOTE=${RCLONE_REMOTE:-gdrive:usine-videos}
       - RCLONE_CONFIG=/config/rclone/rclone.conf
